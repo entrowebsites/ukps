@@ -169,7 +169,6 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--teal) 10%,var(--
 .svc-img img{width:100%;height:100%;object-fit:cover}
 html.js .svc-row:not(.is-open) .svc-p{grid-template-rows:0fr}
 html.js .svc-row:not(.is-open) .svc-img{opacity:0;pointer-events:none;transition-delay:0s}
-.svc-row.no-anim .svc-q,.svc-row.no-anim .svc-p,.svc-row.no-anim .svc-img{transition:none}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:12px;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
 .card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 .card .ic{width:56px;height:56px;border-radius:16px;background:var(--panel);color:#fff;display:grid;place-items:center}
@@ -997,22 +996,17 @@ function posaljiUpit(podaci){ /* TODO posle kupovine: slanje na mejl firme */ re
     document.querySelector('.rev-next').addEventListener('click', function(){ showRev(ri + 1); });
   }
 
-  // services accordion: one row open at a time
+  // services accordion
   var svcRows = document.querySelectorAll('.svc-row');
   svcRows.forEach(function(row){
     row.querySelector('.svc-q').addEventListener('click', function(){
-      var q = this, open = row.classList.contains('is-open'), top0 = q.getBoundingClientRect().top, past = true;
-      // a row above the clicked one shuts at once and the page keeps the clicked title where it was,
-      // so the new row always opens downward from its title
-      svcRows.forEach(function(r){
-        if (r === row) { past = false; }
-        else if (past && r.classList.contains('is-open')) r.classList.add('no-anim');
-        r.classList.remove('is-open'); r.querySelector('.svc-q').setAttribute('aria-expanded','false');
-      });
-      var shift = q.getBoundingClientRect().top - top0;
-      if (shift) window.scrollBy({top: shift, behavior: 'instant'});
-      if (!open) { row.classList.add('is-open'); q.setAttribute('aria-expanded','true'); }
-      requestAnimationFrame(function(){ svcRows.forEach(function(r){ r.classList.remove('no-anim'); }); });
+      var q = this, open = row.classList.contains('is-open');
+      // on phones and tablets the other rows stay as they are, so nothing above moves and the page never scrolls;
+      // on desktop one row is open at a time
+      if (!matchMedia('(max-width:991px)').matches) {
+        svcRows.forEach(function(r){ if (r !== row) { r.classList.remove('is-open'); r.querySelector('.svc-q').setAttribute('aria-expanded','false'); } });
+      }
+      row.classList.toggle('is-open', !open); q.setAttribute('aria-expanded', !open);
     });
   });
   // footer service links open the matching service
