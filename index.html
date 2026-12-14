@@ -65,6 +65,8 @@
   --shadow:0 12px 32px rgba(17,28,82,.14);
 }
 *,*::before,*::after{box-sizing:border-box}
+/* the browser must not move the page on its own when an accordion opens or shuts */
+html,body{overflow-anchor:none}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + 16px);-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--f-body);font-size:16px;line-height:1.6;color:var(--text);background:var(--bg);overflow-x:hidden;overflow-x:clip}
 img{max-width:100%;display:block;height:auto}
@@ -996,17 +998,13 @@ function posaljiUpit(podaci){ /* TODO posle kupovine: slanje na mejl firme */ re
     document.querySelector('.rev-next').addEventListener('click', function(){ showRev(ri + 1); });
   }
 
-  // services accordion
+  // services accordion: one row open at a time
   var svcRows = document.querySelectorAll('.svc-row');
   svcRows.forEach(function(row){
     row.querySelector('.svc-q').addEventListener('click', function(){
-      var q = this, open = row.classList.contains('is-open');
-      // on phones and tablets the other rows stay as they are, so nothing above moves and the page never scrolls;
-      // on desktop one row is open at a time
-      if (!matchMedia('(max-width:991px)').matches) {
-        svcRows.forEach(function(r){ if (r !== row) { r.classList.remove('is-open'); r.querySelector('.svc-q').setAttribute('aria-expanded','false'); } });
-      }
-      row.classList.toggle('is-open', !open); q.setAttribute('aria-expanded', !open);
+      if (row.classList.contains('is-open')) return; // one row always stays open
+      svcRows.forEach(function(r){ r.classList.remove('is-open'); r.querySelector('.svc-q').setAttribute('aria-expanded','false'); });
+      row.classList.add('is-open'); this.setAttribute('aria-expanded','true');
     });
   });
   // footer service links open the matching service
